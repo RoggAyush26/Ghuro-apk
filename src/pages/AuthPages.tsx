@@ -26,7 +26,16 @@ export function LoginPage({ isAdminPortal = false }: { isAdminPortal?: boolean }
     try {
       await signInWithGoogle();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in could not be completed.');
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('popup-blocked')) {
+        setError('Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.');
+      } else if (msg.includes('popup-closed-by-user')) {
+        setError('Sign-in popup was closed before completing. Please try again and pick your Google account.');
+      } else if (msg.includes('unauthorized-domain')) {
+        setError('This preview domain needs to be added under Firebase Console → Authentication → Settings → Authorized domains.');
+      } else {
+        setError(msg || 'Sign-in could not be completed.');
+      }
     } finally {
       setBusy(false);
     }

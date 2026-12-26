@@ -55,6 +55,22 @@ interface AdminEnquiry {
   adminReply: string;
 }
 
+interface AdminUserRecord {
+  uid: string;
+  displayName: string;
+  email: string;
+  phone: string;
+  city: string;
+  joinedDate: string;
+}
+
+interface AdminNewsletterRecord {
+  id: string;
+  email: string;
+  userId: string;
+  subscribedDate: string;
+}
+
 export function AdminDashboardPage() {
   const {
     authReady,
@@ -67,10 +83,13 @@ export function AdminDashboardPage() {
   } = useFirebase();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<'bookings' | 'packages' | 'destinations' | 'enquiries' | 'pricing'>('bookings');
+  const [tab, setTab] = useState<'bookings' | 'users' | 'packages' | 'destinations' | 'enquiries' | 'pricing'>('bookings');
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
+  const [subscribers, setSubscribers] = useState<AdminNewsletterRecord[]>([]);
   const [search, setSearch] = useState('');
+  const [userSearch, setUserSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | BookingStatus>('All');
   const [notice, setNotice] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
@@ -106,14 +125,18 @@ export function AdminDashboardPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!authReady || !user || !isAdmin) return;
-    try {
-      const [bSnap, eSnap] = await Promise.all([
-        getDocs(query(collection(db, 'bookings'), limit(100))),
-        getDocs(query(collection(db, 'enquiries'), limit(100))),
-      ]);
+    const [bRes, eRes, uRes, nRes] = await Promise.allSettled([
+      getDocs(query(collection(db, 'bookings'), limit(100))),
+      getDocs(query(collection(db, 'enquiries'), limit(100))),
+      getDocs(query(collection(db, 'users'), limit(100))),
+      getDocs(query(collection(db, 'newsletter'), limit(100))),
+    ]);
 
+    const errors: string[] = [];
+
+    if (bRes.status === 'fulfilled') {
       setBookings(
-        bSnap.docs.map((d) => {
+        bRes.value.docs.map((d) => {
           const v = d.data();
           return {
             bookingId: String(v.bookingId || d.id),
@@ -136,9 +159,13 @@ export function AdminDashboardPage() {
           };
         })
       );
+    } else {
+      errors.push('bookings');
+    }
 
+    if (eRes.status === 'fulfilled') {
       setEnquiries(
-        eSnap.docs.map((d) => {
+        eRes.value.docs.map((d) => {
           const v = d.data();
           return {
             id: String(v.id || d.id),
@@ -154,8 +181,56 @@ export function AdminDashboardPage() {
           };
         })
       );
-    } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'bookings');
+    } else {
+      errors.push('enquiries');
+    }
+
+    if (uRes.status === 'fulfilled') {
+      setUsers(
+        uRes.value.docs.map((d) => {
+          const v = d.data();
+          const created =
+            v.createdAt && typeof v.createdAt.toDate === 'function'
+              ? v.createdAt.toDate().toLocaleDateString('en-IN')
+              : '—';
+          return {
+            uid: String(v.uid || d.id),
+            displayName: String(v.displayName || 'Traveller'),
+            email: String(v.email || ''),
+            phone: String(v.phone || ''),
+            city: String(v.city || ''),
+            joinedDate: created,
+          };
+        })
+      );
+    } else {
+      errors.push('users');
+    }
+
+    if (nRes.status === 'fulfilled') {
+      setSubscribers(
+        nRes.value.docs.map((d) => {
+          const v = d.data();
+          const created =
+            v.createdAt && typeof v.createdAt.toDate === 'function'
+              ? v.createdAt.toDate().toLocaleDateString('en-IN')
+              : '—';
+          return {
+            id: String(v.id || d.id),
+            email: String(v.email || ''),
+            userId: String(v.userId || ''),
+            subscribedDate: created,
+          };
+        })
+      );
+    } else {
+      errors.push('newsletter');
+    }
+
+    if (errors.length > 0) {
+      setNotice(
+        `Could not load: ${errors.join(', ')}. Make sure you are signed in with a verified admin Google account (${user.email}).`
+      );
     }
   }, [authReady, user, isAdmin]);
 
@@ -325,11 +400,22 @@ export function AdminDashboardPage() {
     );
   });
 
+  const filteredUsers = users.filter((u) => {
+    if (!userSearch.trim()) return true;
+    const q = userSearch.toLowerCase();
+    return (
+      u.displayName.toLowerCase().includes(q) ||
+      u.email.toLowerCase().includes(q) ||
+      u.phone.toLowerCase().includes(q) ||
+      u.city.toLowerCase().includes(q)
+    );
+  });
+
   const stats = [
     { label: 'Total Requests', value: bookings.length },
     { label: 'Pending', value: bookings.filter((b) => b.status === 'Pending').length },
     { label: 'Confirmed', value: bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Paid').length },
-    { label: 'Cancelled', value: bookings.filter((b) => b.status === 'Cancelled').length },
+    { label: 'Registered Users', value: users.length },
     { label: 'Enquiries', value: enquiries.length },
   ];
 
@@ -377,6 +463,7 @@ export function AdminDashboardPage() {
         {(
           [
             { id: 'bookings', label: 'Bookings' },
+            { id: 'users', label: `Users (${users.length})` },
             { id: 'packages', label: 'Packages' },
             { id: 'destinations', label: 'Destinations' },
             { id: 'enquiries', label: 'Enquiries' },
@@ -472,6 +559,87 @@ export function AdminDashboardPage() {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {tab === 'users' && (
+          <div className="space-y-6">
+            <div className="rounded-3xl bg-white border border-line-subtle overflow-hidden">
+              <div className="p-5 border-b border-line-subtle flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div>
+                  <h2 className="text-[17px] font-bold text-ink-primary">Registered Users</h2>
+                  <p className="text-[12.5px] text-ink-secondary">
+                    Google Sign-In accounts saved in Firestore (`users` collection).
+                  </p>
+                </div>
+                <input
+                  type="search"
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder="Search name, email, phone, or city..."
+                  className="w-full sm:max-w-xs h-10 px-4 rounded-xl bg-surface-bg border border-line-subtle text-[13.5px]"
+                />
+              </div>
+
+              {filteredUsers.length === 0 ? (
+                <div className="p-10 text-center text-ink-secondary text-[14px]">
+                  No registered user records found.
+                </div>
+              ) : (
+                <div className="divide-y divide-line-subtle">
+                  {filteredUsers.map((u) => (
+                    <div
+                      key={u.uid}
+                      className="p-5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-[15.5px] font-semibold text-ink-primary">
+                          {u.displayName}
+                        </div>
+                        <div className="text-[13px] text-ink-secondary">
+                          {u.email}
+                          {u.phone ? ` · ${u.phone}` : ''}
+                          {u.city ? ` · ${u.city}` : ''}
+                        </div>
+                      </div>
+                      <div className="text-[12px] text-ink-secondary tabular-nums sm:text-right">
+                        <div>Joined: {u.joinedDate}</div>
+                        <div className="text-ink-secondary/70 truncate max-w-[180px]" title={u.uid}>
+                          ID: {u.uid.slice(0, 10)}...
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-3xl bg-white border border-line-subtle overflow-hidden">
+              <div className="p-5 border-b border-line-subtle">
+                <h2 className="text-[17px] font-bold text-ink-primary">
+                  Newsletter Sign-ups ({subscribers.length})
+                </h2>
+              </div>
+              {subscribers.length === 0 ? (
+                <div className="p-8 text-center text-ink-secondary text-[14px]">
+                  No newsletter sign-ups yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-line-subtle">
+                  {subscribers.map((s) => (
+                    <div
+                      key={s.id}
+                      className="px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[13.5px]"
+                    >
+                      <span className="font-medium text-ink-primary">{s.email}</span>
+                      <span className="text-[12px] text-ink-secondary tabular-nums">
+                        {s.subscribedDate}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
