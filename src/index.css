@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Poppins", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Manrope", "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-brand-purple: #6C3CE9;
+  --color-brand-dark: #45209B;
+  --color-brand-light: #F2EDFF;
+  --color-brand-soft: #E7DEFF;
+  --color-surface-bg: #FAF9FF;
+  --color-ink-primary: #25213A;
+  --color-ink-secondary: #77738A;
+  --color-line-subtle: #EAE5F5;
+
+  --color-blossom-100: #fce8ee;
+  --color-blossom-200: #f7cfd9;
+  --color-blossom-500: #c46885;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-bg);
+    color: var(--color-ink-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-surface-bg);
+    color: var(--color-ink-primary);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(108, 60, 233, 0.16);
+    color: #25213A;
+  }
+
+  :focus-visible {
+    outline: 2px solid #6C3CE9;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ghuroSwayLeft {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(1.1deg) translate3d(4px, 3px, 0); }
+}
+
+@keyframes ghuroSwayRight {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(-1.2deg) translate3d(-4px, 3px, 0); }
+}
+
+.ghuro-sway-left {
+  transform-origin: 0% 0%;
+  animation: ghuroSwayLeft 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ghuro-sway-right {
+  transform-origin: 100% 0%;
+  animation: ghuroSwayRight 16s ease-in-out -3s infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghuro-sway-left,
+  .ghuro-sway-right {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

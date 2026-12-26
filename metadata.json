@@ -1,0 +1,6 @@
+{
+  "name": "Spokewise",
+  "description": "Calm workflow automation platform that links your apps, data, and approvals into one seamless flow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

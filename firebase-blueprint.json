@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile information isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "phone", "city", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer tour booking request. Never auto-confirmed or auto-paid on creation.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "packageId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "packageName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "destination": { "type": "string", "enum": ["Darjeeling", "North Bengal", "Both"] },
+        "category": { "type": "string", "enum": ["Couple", "Friends", "Group", "Family"] },
+        "travelDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "travellers": { "type": "number" },
+        "estimatedTotal": { "type": "number" },
+        "pricingMode": { "type": "string", "enum": ["fixed", "quote"] },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "customerCity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "specialRequirements": { "type": "string", "maxLength": 600 },
+        "pickupType": { "type": "string", "enum": ["NJP Railway Station", "Other", "None"] },
+        "pickupLocation": { "type": "string", "maxLength": 160 },
+        "pickupDate": { "type": "string", "maxLength": 20 },
+        "arrivalTime": { "type": "string", "maxLength": 20 },
+        "trainNumber": { "type": "string", "maxLength": 30 },
+        "pickupStatus": { "type": "string", "enum": ["Pending Confirmation", "Confirmed", "Not Requested"] },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Confirmed", "Payment Pending", "Paid", "Completed", "Cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["Payment Pending", "Paid", "Refunded", "Not Applicable"] },
+        "paymentReference": { "type": "string", "maxLength": 100 },
+        "internalNotes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bookingId", "userId", "packageId", "packageName", "destination", "category",
+        "travelDate", "travellers", "estimatedTotal", "pricingMode",
+        "customerName", "customerEmail", "customerPhone", "customerCity",
+        "specialRequirements", "pickupType", "pickupLocation", "pickupDate",
+        "arrivalTime", "trainNumber", "pickupStatus", "status", "paymentStatus",
+        "paymentReference", "internalNotes", "createdAt", "updatedAt"
+      ]
+    },
+    "TourPackage": {
+      "title": "TourPackage",
+      "description": "Tour package catalog document managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "destination": { "type": "string", "enum": ["Darjeeling", "North Bengal", "Both"] },
+        "category": { "type": "string", "enum": ["Couple", "Friends", "Group", "Family"] },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "priceType": { "type": "string", "enum": ["fixed", "per_person", "quote"] },
+        "price": { "type": "number" },
+        "maxTravellers": { "type": "number" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "overview": { "type": "string", "maxLength": 1500 },
+        "imageKey": { "type": "string", "maxLength": 400 },
+        "destinationsList": { "type": "array" },
+        "itineraryNote": { "type": "string", "maxLength": 1200 },
+        "transportNote": { "type": "string", "maxLength": 400 },
+        "accommodationNote": { "type": "string", "maxLength": 400 },
+        "mealsNote": { "type": "string", "maxLength": 400 },
+        "inclusions": { "type": "array" },
+        "exclusions": { "type": "array" },
+        "available": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "title", "destination", "category", "duration", "priceType",
+        "price", "maxTravellers", "summary", "overview", "imageKey",
+        "destinationsList", "itineraryNote", "transportNote", "accommodationNote",
+        "mealsNote", "inclusions", "exclusions", "available", "updatedAt"
+      ]
+    },
+    "Destination": {
+      "title": "Destination",
+      "description": "Destination catalog entry managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": "string", "enum": ["Darjeeling", "North Bengal"] },
+        "shortDescription": { "type": "string", "maxLength": 280 },
+        "overview": { "type": "string", "maxLength": 1500 },
+        "bestTimeToVisit": { "type": "string", "maxLength": 120 },
+        "suggestedDuration": { "type": "string", "maxLength": 80 },
+        "distanceNote": { "type": "string", "maxLength": 160 },
+        "permitRequired": { "type": "boolean" },
+        "permitNote": { "type": "string", "maxLength": 400 },
+        "attractions": { "type": "array" },
+        "imageKey": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "name", "region", "shortDescription", "overview",
+        "bestTimeToVisit", "suggestedDuration", "distanceNote", "permitRequired",
+        "permitNote", "attractions", "imageKey", "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Contact message or customized Build Your Own Trip enquiry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["contact", "custom_trip"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "subject": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 1200 },
+        "destination": { "type": "string", "maxLength": 40 },
+        "attractions": { "type": "array" },
+        "travelDate": { "type": "string", "maxLength": 20 },
+        "travellers": { "type": "number" },
+        "category": { "type": "string", "maxLength": 30 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "accommodation": { "type": "string", "maxLength": 80 },
+        "pickupLocation": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Resolved"] },
+        "adminReply": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "type", "name", "email", "phone", "subject", "message",
+        "destination", "attractions", "travelDate", "travellers", "category",
+        "budget", "accommodation", "pickupLocation", "status", "adminReply",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "PricingConfig": {
+      "title": "PricingConfig",
+      "description": "Global pricing and configurable public business contact settings.",
+      "type": "object",
+      "properties": {
+        "couplePrice": { "type": "number" },
+        "groupPricePerPerson": { "type": "number" },
+        "maxGroupSize": { "type": "number" },
+        "friendsPriceNote": { "type": "string", "maxLength": 160 },
+        "familyPriceNote": { "type": "string", "maxLength": 160 },
+        "seasonalNote": { "type": "string", "maxLength": 300 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "instagramUrl": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "couplePrice", "groupPricePerPerson", "maxGroupSize",
+        "friendsPriceNote", "familyPriceNote", "seasonalNote",
+        "whatsappNumber", "supportEmail", "instagramUrl", "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer review tied to a completed booking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "destination": { "type": "string", "maxLength": 40 },
+        "travelDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "bookingId", "customerName", "rating", "comment", "destination", "travelDate", "createdAt"]
+    },
+    "NewsletterSub": {
+      "title": "NewsletterSub",
+      "description": "Newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile documents restricted to owner and admin."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Tour booking requests created with Pending status and approved by admins."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/TourPackage" },
+      "description": "Tour packages catalog readable publicly and editable by admins."
+    },
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/Destination" },
+      "description": "Destination catalog readable publicly and editable by admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Contact form messages and Build Your Own Trip requests."
+    },
+    "/pricing/{configId}": {
+      "schema": { "$ref": "#/entities/PricingConfig" },
+      "description": "Public pricing configuration and configurable business contact settings."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer reviews linked to completed bookings."
+    },
+    "/newsletter/{subId}": {
+      "schema": { "$ref": "#/entities/NewsletterSub" },
+      "description": "Newsletter sign-up records."
+    }
+  }
+}
